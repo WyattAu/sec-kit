@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. Format:
+[Keep a Changelog](https://keepachangelog.com/); versions follow
+[semver](https://semver.org).
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- Workspace founded (ADR-0027): `sec-kit`, static security posture plane,
+  layer L0.
+- `sec-graph`: typed trust/dependency graphs over the `math-graph` CSR
+  (`TrustGraph`, `NodeKind`, `EdgeKind`, `TypedEdge`) with validated
+  construction and metadata aligned to the CSR target order.
+- `min_attack_path`: weighted multi-source Dijkstra from entry points to
+  assets (catalog X-2).
+- `blast_radius` / `common_cause`: reverse reachability reads carrying
+  their node counts (catalog X-3, X-5; L-4).
+- `escalation_surface`: escalation-kind reachability (catalog X-4).
+- `k_core` / `degeneracy` / `k_core_cascade` / `cascade_threshold`: core
+  decomposition and cascade onset (catalog X-8).
+- `interdependent_cascade`: two-layer Buldyrev mutual giant components
+  (catalog X-7).
+- Law harness (MS-8) property tests for L-1, L-2, L-3, L-4 in
+  `crates/sec-graph/src/laws.rs`; Kani construction invariants in
+  `crates/sec-graph/src/verify.rs`; naive forever-oracle in
+  `crates/sec-graph/src/oracle.rs` with differential tests.
