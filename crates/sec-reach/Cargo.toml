@@ -7,6 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+readme = "README.md"
 keywords = ["security", "advisory", "reachability", "rustsec", "decision-record"]
 categories = ["network-programming"]
 
@@ -23,6 +24,9 @@ proptest.workspace = true
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
 
 [package.metadata.layers]
 tier = "L1" # depends on sec-graph (L0) and sec-inventory (L1) per ADR-0027
