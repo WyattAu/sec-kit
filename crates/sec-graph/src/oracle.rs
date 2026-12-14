@@ -130,7 +130,12 @@ pub fn naive_k_core(n: usize, edges: &[(usize, usize)]) -> Vec<usize> {
         }
     }
     let mut core = vec![0usize; n];
-    for k in 1..=n {
+    // parallel edges count in the projection, so a core number can exceed n
+    let max_degree = (0..n)
+        .map(|v| (0..n).map(|u| adjacency[v * n + u]).sum::<usize>())
+        .max()
+        .unwrap_or(0);
+    for k in 1..=max_degree {
         let mut alive = vec![true; n];
         loop {
             let mut removed_any = false;

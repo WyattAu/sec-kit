@@ -6,3 +6,4 @@
 # everyone who runs the test benefits from these saved cases.
 cc 5f75edcfc3f73d03e92bae51d0c1e1240f08504cf8040980ccecfdbf39e05b11 # shrinks to n_a = 3, raw_a = [(0, 2, 0, 0), (2, 1, 0, 0)], n_b = 1, raw_b = [], coupling = [], seeds_a = [2], seeds_b = []
 cc d43e22b64372e024440393b4d50b243b44230728f2e4cdd59e7056db1e502881 # shrinks to n_a = 4, raw_a = [], n_b = 4, raw_b = []
+cc 8c13783a956262ea2ac32f9e756aadaba44e9a59a83a65ffec343049dd8c3fc3 # shrinks to n = 2, raw = [(0, 1, 0, 0), (0, 1, 0, 0), (0, 1, 0, 0)]
