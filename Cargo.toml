@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/sec-graph", "crates/sec-inventory"]
+members = ["crates/sec-graph", "crates/sec-inventory", "crates/sec-reach"]
 resolver = "3"
 
 [workspace.package]

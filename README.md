@@ -1,14 +1,15 @@
 # sec-kit
 
-Static security posture plane for the WyattAu estate (ADR-0027, layer L0):
-deterministic graph reads over a typed trust/dependency graph. Dynamic
-perimeter work stays with penthera; this kit is the static, deterministic
-half.
+Static security posture plane for the WyattAu estate (ADR-0027, layers
+L0/L1): deterministic graph reads over a typed trust/dependency graph.
+Dynamic perimeter work stays with penthera; this kit is the static,
+deterministic half.
 
 | Crate | Concern | Depends on |
 |-------|---------|------------|
 | `sec-graph` | attack-path graph over CSR: minimum attack path, blast radius, privilege-escalation surface, k-core and interdependent percolation cascades | math-kit (`math-graph`) |
 | `sec-inventory` | entry-point/route inventory, the unauthenticated-entry matrix, penthera report ingestion, and the exposure bridge into `sec-graph` | `sec-graph` |
+| `sec-reach` | advisory-to-surface reachability decision records (the dalek-D2 analysis, formalized), one gate-able record per advisory | `sec-graph`, `sec-inventory` |
 
 ## sec-graph
 
@@ -55,14 +56,38 @@ catalog X-1, X-5, X-6):
 Evidence class: `recorded` (deterministic set and matrix operations over
 caller data).
 
+## sec-reach
+
+`sec-reach` turns the manual dalek-D2 analysis ("the vulnerable backend is
+not reachable from 4.x") into decision records (ADR-0027; catalog X-6):
+
+- `Advisory`: id (`RUSTSEC-*`), package, `VersionRange`s, title, and an
+  optional declared feature gate.
+- `LockView`: the build as locked and configured (package to version, plus
+  explicitly declared disabled features), so `VersionNotInLock` and
+  `FeatureDisabled` are machine-decidable and never guessed.
+- `Surface`: the named graph surface (service segments and entry routes to
+  node ids) over a `TrustGraph`.
+- `evaluate`: one deterministic record per advisory; runs the shortest
+  attack path from the entry points to the package node and records the
+  witness (`EvidenceStep`s), the verdict, and notes. No clock is read.
+- `ReachabilityRecord::merge`: the verdict lattice join
+  (`VersionNotInLock < FeatureDisabled < DeadCode < PathAbsent <
+  Reachable`), so a reachable decision is never hidden by an exculpating
+  one.
+
+Evidence class: `recorded` (deterministic graph reads and set operations
+over caller data).
+
 ## Law harness
 
 The applicable laws of the ADR-0028 harness are property-tested (`laws`
 feature) and recorded with their tiers in each crate's `REQUIREMENTS.md`:
 L-1 zero denominator resilience, L-2 merge/order independence, L-4
 volume-carrying reads. `sec-graph` also exercises L-3 scale invariance;
-`sec-inventory` declares L-3 N/A (no quantity with units). L-9 is
-declared N/A (no counters).
+`sec-inventory` declares L-3 N/A (no quantity with units); `sec-reach`
+exercises L-5 causal isolation (an unrelated declared feature toggle
+leaves a record identical). L-9 is declared N/A (no counters).
 
 ## Verification
 
@@ -71,5 +96,5 @@ declared N/A (no counters).
 - `cargo fmt --check`
 - `cargo kani -Z unstable-options --ignore-global-asm` (from the sec-graph
   crate directory; bounded construction invariants)
-- wasm lane: `cargo build -p sec-graph -p sec-inventory --target
-  wasm32-unknown-unknown` and `--target wasm32-wasip1` (build-only)
+- wasm lane: `cargo build -p sec-graph -p sec-inventory -p sec-reach
+  --target wasm32-unknown-unknown` and `--target wasm32-wasip1` (build-only)

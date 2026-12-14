@@ -8,6 +8,15 @@ All notable changes to this project are documented here. Format:
 
 ### Added
 
+- `sec-reach` (ADR-0027, layer L1): advisory-to-surface reachability
+  decision records, formalizing the manual dalek-D2 analysis per advisory
+  (catalog X-6). `Advisory` (RUSTSEC id, package, version ranges, title,
+  optional declared feature gate), `LockView` (package versions plus
+  explicitly declared disabled features), `Surface` (named graph nodes),
+  `evaluate` (shortest-path witness or a recorded unreachable reason), and
+  the verdict lattice join (`VersionNotInLock < FeatureDisabled <
+  DeadCode < PathAbsent < Reachable`). Law harness for L-1, L-2, L-4, L-5;
+  wasm lane builds both targets (build-only).
 - `sec-inventory` (ADR-0027, layer L1): entry-point/route inventory with
   route+method dedupe and L-2 merge; canonical route normalization;
   the unauthenticated-entry matrix (catalog X-1) flagging internet-facing
