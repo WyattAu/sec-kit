@@ -4,6 +4,21 @@ All notable changes to this project are documented here. Format:
 [Keep a Changelog](https://keepachangelog.com/); versions follow
 [semver](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `sec-inventory` (ADR-0027, layer L1): entry-point/route inventory with
+  route+method dedupe and L-2 merge; canonical route normalization;
+  the unauthenticated-entry matrix (catalog X-1) flagging internet-facing
+  entries that declare no auth; penthera report ingestion (documented
+  `findings` shape, optional `method`/`auth_state`/`evidence` extensions);
+  and the exposure bridge into `sec-graph` (`EntryPoint -> Service` over
+  `Exposure` edges) so blast radius covers the inventory. Law harness for
+  L-1, L-2, L-4 plus the matrix property that `Required` auth is never
+  flagged; wasm lane builds both targets (build-only).
+- `sec-graph`: `EdgeKind::Exposure` for the inventory bridge.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

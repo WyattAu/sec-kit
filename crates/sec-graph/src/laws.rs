@@ -29,11 +29,12 @@ const NODE_KINDS: [NodeKind; 5] = [
     NodeKind::Asset,
 ];
 
-const EDGE_KINDS: [EdgeKind; 4] = [
+const EDGE_KINDS: [EdgeKind; 5] = [
     EdgeKind::Trust,
     EdgeKind::Dependency,
     EdgeKind::Escalation,
     EdgeKind::Network,
+    EdgeKind::Exposure,
 ];
 
 #[allow(

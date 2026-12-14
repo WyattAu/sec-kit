@@ -8,6 +8,7 @@ half.
 | Crate | Concern | Depends on |
 |-------|---------|------------|
 | `sec-graph` | attack-path graph over CSR: minimum attack path, blast radius, privilege-escalation surface, k-core and interdependent percolation cascades | math-kit (`math-graph`) |
+| `sec-inventory` | entry-point/route inventory, the unauthenticated-entry matrix, penthera report ingestion, and the exposure bridge into `sec-graph` | `sec-graph` |
 
 ## sec-graph
 
@@ -32,21 +33,43 @@ half.
 Evidence class: `recorded` (deterministic graph math over caller data).
 No wall-clock threshold is claimed or gated.
 
+## sec-inventory
+
+`sec-inventory` is the entry-point layer above the graph core (ADR-0027;
+catalog X-1, X-5, X-6):
+
+- `EntryPoint` / `Inventory`: named routes with methods, declared auth,
+  and source; deduplicated by normalized route+method (L-2 merge).
+- `normalize_route`: canonical route identity (case, query/fragment,
+  trailing slash, path parameters).
+- `UnauthenticatedMatrix`: crosses entry points against an
+  internet-facing predicate and flags `auth = None` surfaces as
+  `Finding`s with a severity (catalog X-1).
+- `PentheraReport`: ingests the documented penthera report shape; the
+  published finding shape has no `method`/`auth_state`, so those default
+  to `ANY`/`Unknown` unless the optional extension fields are present.
+- `exposure_graph`: bridges an inventory into a `TrustGraph`
+  (`EntryPoint -> Service` over `Exposure` edges) so `blast_radius` works
+  over the findings.
+
+Evidence class: `recorded` (deterministic set and matrix operations over
+caller data).
+
 ## Law harness
 
 The applicable laws of the ADR-0028 harness are property-tested (`laws`
-feature) and recorded with their tiers in
-[`crates/sec-graph/REQUIREMENTS.md`](crates/sec-graph/REQUIREMENTS.md):
-L-1 zero denominator resilience, L-2 merge/order independence, L-3 scale
-invariance, L-4 node-count carrying reads. L-9 is declared N/A (no
-counters).
+feature) and recorded with their tiers in each crate's `REQUIREMENTS.md`:
+L-1 zero denominator resilience, L-2 merge/order independence, L-4
+volume-carrying reads. `sec-graph` also exercises L-3 scale invariance;
+`sec-inventory` declares L-3 N/A (no quantity with units). L-9 is
+declared N/A (no counters).
 
 ## Verification
 
 - `cargo test --workspace --all-features`
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`
 - `cargo fmt --check`
-- `cargo kani -Z unstable-options --ignore-global-asm` (from the crate
-  directory; bounded construction invariants)
-- wasm lane: `cargo build -p sec-graph --target wasm32-unknown-unknown` and
-  `--target wasm32-wasip1` (build-only)
+- `cargo kani -Z unstable-options --ignore-global-asm` (from the sec-graph
+  crate directory; bounded construction invariants)
+- wasm lane: `cargo build -p sec-graph -p sec-inventory --target
+  wasm32-unknown-unknown` and `--target wasm32-wasip1` (build-only)

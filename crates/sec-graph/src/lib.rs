@@ -63,6 +63,9 @@ pub enum EdgeKind {
     Escalation,
     /// Network reachability.
     Network,
+    /// An entry point exposes a service or asset (the surface an attacker
+    /// reaches).
+    Exposure,
 }
 
 /// A typed directed edge: `from` to `to`, with a kind and a positive
