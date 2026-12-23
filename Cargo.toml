@@ -43,3 +43,6 @@ opt-level = 1
 
 [profile.bench]
 debug = true
+
+[profile.test]
+overflow-checks = true
